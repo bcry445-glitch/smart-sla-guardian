@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import { AlertTriangle, Activity, CheckCircle, ShieldAlert, RefreshCw } from 'lucide-react';
+import { Activity, ShieldAlert, RefreshCw } from 'lucide-react';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
-const socket = io('http://localhost:4000');
+// Connected to Live Render Backend
+const BACKEND_URL = 'https://smart-sla-guardian-api.onrender.com';
+const socket = io(BACKEND_URL);
 
 export default function App() {
   const [incidents, setIncidents] = useState([]);
@@ -29,7 +31,7 @@ export default function App() {
   const runDiagnostic = async (endpoint) => {
     setLoadingDiag(true);
     try {
-      const res = await fetch('http://localhost:4000/api/diagnostics/ping', {
+      const res = await fetch(`${BACKEND_URL}/api/diagnostics/ping`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ endpoint })
@@ -60,7 +62,7 @@ export default function App() {
   return (
     <div style={{ fontFamily: 'sans-serif', backgroundColor: '#0f172a', color: '#f8fafc', minHeight: '100vh', padding: '24px' }}>
       {/* Header */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', borderBottom: '1px solid #334155', pb: '16px' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', borderBottom: '1px solid #334155', paddingBottom: '16px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px', margin: 0 }}>
             <ShieldAlert color="#ef4444" size={32} /> Smart SLA Guardian
@@ -68,7 +70,7 @@ export default function App() {
           <p style={{ color: '#94a3b8', margin: '4px 0 0 0' }}>Real-Time Webhook Triage Engine & SLA Monitor</p>
         </div>
         <div style={{ background: '#1e293b', padding: '8px 16px', borderRadius: '8px', border: '1px solid #334155' }}>
-          <span style={{ color: '#22c55e', fontWeight: 'bold' }}>● WebSocket Connected</span>
+          <span style={{ color: '#22c55e', fontWeight: 'bold' }}>● Live Render Server Connected</span>
         </div>
       </header>
 
@@ -88,7 +90,7 @@ export default function App() {
                   padding: '16px',
                   borderLeft: `6px solid ${inc.urgencyLevel === 'CRITICAL' ? '#ef4444' : inc.urgencyLevel === 'HIGH' ? '#f97316' : '#eab308'}`,
                   display: 'flex',
-                  justify: 'space-between',
+                  justifyContent: 'space-between',
                   alignItems: 'center'
                 }}>
                   <div>

@@ -1,4 +1,4 @@
-const http = require('http');
+const https = require('https');
 
 const endpoints = ['/api/v1/checkout', '/api/v1/auth/login', '/v2/user/profile', '/api/v1/payments'];
 const statuses = [500, 503, 401, 403, 404, 502];
@@ -10,7 +10,7 @@ function generateMockPayload() {
   const endpoint = endpoints[Math.floor(Math.random() * endpoints.length)];
 
   return {
-    title: `Unhandled Exception: ${statusCode} at${endpoint}`,
+    title: `Unhandled Exception: ${statusCode} at ${endpoint}`,
     statusCode,
     customerTier,
     endpoint,
@@ -21,27 +21,26 @@ function generateMockPayload() {
 function sendWebhook() {
   const data = JSON.stringify(generateMockPayload());
 
-  const req = http.request({
-    hostname: 'localhost',
-    port: 4000,
+  const req = https.request({
+    hostname: 'smart-sla-guardian-api.onrender.com',
     path: '/api/webhooks/incident',
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Content-Length': data.length
+      'Content-Length': Buffer.byteLength(data)
     }
   }, (res) => {
-    console.log(`🚨 Webhook Sent! Response Status: ${res.statusCode}`);
+    console.log(`🚨 Webhook Sent to Render! Response Status: ${res.statusCode}`);
   });
 
-  req.on('error', () => {
-    console.log('⚠️ Make sure server.js is running!');
+  req.on('error', (err) => {
+    console.error('⚠️ Error sending webhook to Render:', err.message);
   });
 
   req.write(data);
   req.end();
 }
 
-// Fire a simulated incident payload every 5 seconds
-console.log('⚡ Webhook Generator Started... Press Ctrl+C to stop.');
+// Fire a simulated incident payload every 5 seconds to live server
+console.log('⚡ Live Webhook Generator Started (Sending to Render)... Press Ctrl+C to stop.');
 setInterval(sendWebhook, 5000);
